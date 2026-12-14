@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Classroom Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>📚 My Classroom Dashboard</h1>
+    <div class="topbar-right">
+      <span id="whoami" class="muted"></span>
+      <button id="refreshBtn" class="btn ghost hidden">Refresh</button>
+      <button id="signOutBtn" class="btn ghost hidden">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Step 1: no Client ID yet -->
+  <section id="setupView" class="card narrow hidden">
+    <h2>Step 1: Add your Google Client ID</h2>
+    <p>This page needs a <b>Google OAuth Client ID</b> so it can ask Google for permission to read your Classroom.
+       Don't have one yet? Follow the <a href="#help" id="showHelpLink">setup steps below</a> (about 10 minutes, free).</p>
+    <label for="clientIdInput">Client ID</label>
+    <input id="clientIdInput" type="text" placeholder="1234567890-abc123.apps.googleusercontent.com" autocomplete="off" spellcheck="false" />
+    <p id="clientIdError" class="error hidden"></p>
+    <div class="row">
+      <button id="saveClientIdBtn" class="btn primary">Save Client ID</button>
+      <button class="btn ghost demoBtn">Preview with sample data</button>
+    </div>
+    <p class="small muted">The Client ID is not a password. It's saved only in this browser.</p>
+  </section>
+
+  <!-- Step 2: have Client ID, need sign-in -->
+  <section id="signInView" class="card narrow hidden">
+    <h2>Sign in with Google</h2>
+    <p>Sign in with your school Google account. The dashboard can only <b>read</b> your classes, assignments and announcements. It can't change or turn in anything.</p>
+    <div class="row">
+      <button id="signInBtn" class="btn primary google">
+        <span class="g">G</span> Sign in with Google
+      </button>
+      <button class="btn ghost demoBtn">Preview with sample data</button>
+    </div>
+    <p id="signInError" class="error hidden"></p>
+    <p class="small muted">Using Client ID <code id="clientIdShown"></code> · <a href="#" id="changeClientIdLink">change</a></p>
+  </section>
+
+  <!-- Step 3: dashboard -->
+  <main id="dashView" class="dash hidden">
+    <aside class="sidebar">
+      <button class="course-btn active" data-course="__upcoming">⏰ Upcoming &amp; missing</button>
+      <div id="courseList"></div>
+    </aside>
+    <section class="content">
+      <div id="banner" class="banner hidden"></div>
+      <div id="loading" class="muted hidden">Loading your classes…</div>
+      <div id="contentArea"></div>
+    </section>
+  </main>
+
+  <section id="help" class="card narrow help">
+    <h2>How to set this up (one time)</h2>
+    <p class="muted">You only do this once. If your school account blocks it, try with a parent's or personal Gmail first to learn the steps, then ask your teacher or school IT.</p>
+    <ol>
+      <li><b>Open Google Cloud.</b> Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in with the <b>same Google account you use for Classroom</b>. Accept the terms if asked.</li>
+      <li><b>Make a project.</b> Click the project picker at the top → <b>New Project</b> → name it <code>Classroom Dashboard</code> → <b>Create</b>. Make sure it's selected at the top.</li>
+      <li><b>Turn on the Classroom API.</b> Search the top bar for <b>Google Classroom API</b> → click it → <b>Enable</b>.</li>
+      <li><b>Set up the consent screen.</b> Go to <b>APIs &amp; Services → OAuth consent screen</b> (it may be called <b>Google Auth Platform</b>). Click <b>Get started</b>.
+        <ul>
+          <li>App name: <code>Classroom Dashboard</code>. Support email: your email.</li>
+          <li>Audience: pick <b>External</b> (or <b>Internal</b> if it's offered for your school account).</li>
+          <li>Contact email: your email. Agree and <b>Create</b>.</li>
+          <li>Open <b>Audience</b> → under <b>Test users</b> click <b>Add users</b> → add <b>your own email</b> → <b>Save</b>.</li>
+        </ul>
+      </li>
+      <li><b>Make the Client ID.</b> Go to <b>Clients</b> (or <b>Credentials → Create credentials → OAuth client ID</b>).
+        <ul>
+          <li>Application type: <b>Web application</b>.</li>
+          <li>Under <b>Authorized JavaScript origins</b> click <b>Add URI</b> and type exactly this page's address: <code class="origin">http://localhost:8000</code> (no slash at the end). If you use the site at more than one address, add each one.</li>
+          <li>Leave redirect URIs empty. Click <b>Create</b>.</li>
+        </ul>
+      </li>
+      <li><b>Copy the Client ID</b> (the long text ending in <code>.apps.googleusercontent.com</code>). You don't need the client secret.</li>
+      <li><b>Paste it</b> into the box at the top of this page and click <b>Save Client ID</b>, then <b>Sign in with Google</b>.</li>
+      <li>Google may say <b>"Google hasn't verified this app"</b>. That's normal for your own test app: click <b>Continue</b>. Check the boxes to allow read access.</li>
+    </ol>
+    <p class="small muted">Tip: changes in Google Cloud can take a few minutes to start working. If sign-in says "origin not allowed", wait 5 minutes and try again, and make sure you added exactly <code class="origin">http://localhost:8000</code> as an origin.</p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
